@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinépolis · Rentabilidad Comercial por Formato de Sala · 2025</title>
+<meta name="author" content="Marco Avila">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111720;
+    --surface2: #161e2a;
+    --border: #1e2d3d;
+    --accent: #0a5cb8;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #cdd9e5;
+    --text-dim: #5a7a96;
+    --text-bright: #e6edf3;
+    --green: #22c55e;
+    --cell-bg: #0d1117;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans', sans-serif; font-size:13px; line-height:1.7; }
+
+  .nb-header {
+    border-bottom:1px solid var(--border);
+    padding:32px 48px 24px;
+    background:linear-gradient(180deg,#0d1421 0%,var(--bg) 100%);
+    position:relative; overflow:hidden;
+  }
+  .nb-badge {
+    display:inline-block;
+    background:rgba(10,92,184,0.12); color:#60a5fa; border:1px solid rgba(10,92,184,0.25);
+    font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+    padding:3px 10px; border-radius:2px; margin-bottom:14px;
+  }
+  .nb-title { font-family:'Plus Jakarta Sans', sans-serif; font-size:28px; font-weight:900; color:var(--text-bright); line-height:1.2; margin-bottom:6px; }
+  .nb-subtitle { color:var(--text-dim); font-size:12px; margin-bottom:20px; }
+  .nb-meta { display:flex; gap:24px; flex-wrap:wrap; }
+  .nb-meta-item { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim); }
+  .nb-meta-item span { color:var(--accent); }
+
+  .notebook { max-width:1100px; margin:0 auto; padding:24px 48px 80px; }
+
+  .section { margin:40px 0 0; }
+  .section-label { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .section-num { font-size:10px; color:var(--accent); letter-spacing:0.1em; border:1px solid rgba(10,92,184,0.3); padding:2px 8px; border-radius:2px; }
+  .section-title { font-family:'Plus Jakarta Sans', sans-serif; font-size:18px; font-weight:600; color:var(--text-bright); }
+  .section-title em { font-style:italic; color:var(--accent); }
+
+  .cell { margin-bottom:12px; border-radius:4px; overflow:hidden; border:1px solid var(--border); transition:border-color 0.2s; }
+  .cell:hover { border-color:rgba(10,92,184,0.25); }
+  .cell-header { display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--surface); border-bottom:1px solid var(--border); }
+  .cell-type { font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:2px 7px; border-radius:2px; }
+  .cell-type.code     { background:rgba(124,58,237,0.15); color:#a78bfa; border:1px solid rgba(124,58,237,0.3); }
+  .cell-type.markdown { background:rgba(34,197,94,0.1);  color:var(--green); border:1px solid rgba(34,197,94,0.2); }
+  .cell-type.output   { background:rgba(59,130,246,0.1);  color:#60a5fa;  border:1px solid rgba(59,130,246,0.2); }
+  .cell-title { font-size:11px; color:var(--text-dim); }
+
+  .cell-body { background:var(--cell-bg); padding:16px 20px; }
+  .code-block { font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.8; white-space:pre-wrap; }
+  .kw  { color:#ff79c6; }
+  .fn  { color:#50fa7b; }
+  .str { color:#f1fa8c; }
+  .cm  { color:#6272a4; font-style:italic; }
+  .num { color:#bd93f9; }
+  .var { color:#8be9fd; }
+
+  .md-cell { padding:16px 20px; background:rgba(34,197,94,0.03); border-left:3px solid rgba(34,197,94,0.3); font-size:12.5px; line-height:1.8; color:var(--text); }
+  .md-cell h3 { font-family:'Plus Jakarta Sans', sans-serif; color:var(--text-bright); font-size:15px; margin-bottom:8px; font-weight:600; }
+  .md-cell p { margin-bottom:8px; }
+  .md-cell strong { color:var(--accent); font-weight:500; color:#60a5fa}
+  .md-cell .insight { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:3px; padding:10px 14px; margin-top:10px; color:#fcd34d; font-size:12px; }
+  .md-cell .insight::before { content:'⚡ Insight: '; font-weight:700; }
+  .md-cell .note { background:rgba(96,165,250,0.08); border:1px solid rgba(96,165,250,0.2); border-radius:3px; padding:10px 14px; margin-top:10px; color:#93c5fd; font-size:12px; }
+  .md-cell .note::before { content:'📌 Nota metodológica: '; font-weight:700; }
+
+  .md-cons { padding:16px 20px; background:rgba(255,255,255,0.03); border-left:3px solid rgba(255,255,255,0.4); font-size:12.5px; line-height:1.8; color:var(--text); }
+  .md-cons h3 { font-family:'Plus Jakarta Sans', sans-serif; color:var(--text-bright); font-size:15px; margin-bottom:8px; font-weight:600; }
+  .md-cons p { margin-bottom:8px; }
+  .md-cons strong { color:#60a5fa; font-weight:500; }
+
+  .md-cellv2 { padding:16px 20px; font-size:12.5px; line-height:1.85; color:var(--text); }
+  .md-cellv2 h3 { font-family:'Plus Jakarta Sans', sans-serif; color:var(--text-bright); font-size:15px; margin-bottom:8px; font-weight:600; }
+  .md-cellv2 p { margin-bottom:8px; }
+  .md-cellv2 strong { color:#60a5fa; font-weight:500; }
+  .md-cellv2 .insight { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:3px; padding:10px 14px; margin-top:10px; color:#fcd34d; font-size:12px; }
+  .md-cellv2 .insight::before { content:'⚡ Insight: '; font-weight:700; }
+
+  .md-cellv3 { padding-right:20px; padding-bottom:18px; padding-left:20px; font-size:12.5px; line-height:1.85; color:var(--text); }
+  .md-cellv3 .insight { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:3px; padding:10px 14px; margin-top:10px; color:#fcd34d; font-size:12px; }
+  .md-cellv3 .insight::before { content:'⚡ Insight: '; font-weight:700; }
+
+  /* ── CONCEPT GRID */
+  .concept-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; padding:20px; background:var(--cell-bg); }
+  .concept-card { padding:18px; border:1px solid var(--border); position:relative; }
+  .concept-card:not(:last-child) { border-right:none; }
+  .concept-tag { font-size:9px; text-transform:uppercase; letter-spacing:0.15em; margin-bottom:8px; }
+  .concept-icon { font-size:22px; margin-bottom:10px; }
+  .concept-title { font-family:'Plus Jakarta Sans', sans-serif; font-size:14px; font-weight:600; color:var(--text-bright); margin-bottom:8px; }
+  .concept-desc { font-size:11px; color:var(--text-dim); line-height:1.7; }
+  .concept-formula { margin-top:10px; padding:8px 10px; background:rgba(0,0,0,0.3); border-radius:3px; font-size:10px; color:var(--accent); border-left:2px solid var(--accent); font-family:'JetBrains Mono',monospace; }
+
+  /* ── KPI CARDS */
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:16px 20px; background:var(--cell-bg); }
+  .kpi-grid-5 { grid-template-columns:repeat(5,1fr); }
+  .kpi-grid2 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding-right:20px; padding-bottom:10px; padding-left:20px; }
+  .kpi-card { background:var(--surface2); border:1px solid var(--border); border-radius:4px; padding:14px 16px; position:relative; overflow:hidden; }
+  .kpi-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+  .kpi-card.green::after  { background:var(--green); }
+  .kpi-card.accent::after { background:var(--accent); }
+  .kpi-card.warn::after   { background:var(--warn); }
+  .kpi-card.danger::after { background:var(--danger); }
+  .kpi-card.purple::after { background:#a78bfa; }
+  .kpi-card.blue::after   { background:#60a5fa; }
+  .kpi-label { font-size:9px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-dim); margin-bottom:6px; }
+  .kpi-value { font-family:'Plus Jakarta Sans', sans-serif; font-size:22px; font-weight:900; color:var(--text-bright); margin-bottom:3px; }
+  .kpi-sub   { font-size:10px; color:var(--text-dim); }
+  .kpi-delta { font-size:10px; margin-top:4px; }
+  .kpi-delta.up   { color:var(--green); }
+  .kpi-delta.down { color:var(--danger); }
+  .kpi-delta.warn { color:var(--warn); }
+
+  /* ── SCENARIO CARDS */
+  .scenario-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; padding:20px; background:var(--cell-bg); }
+  .scenario-card { padding:20px; border:1px solid var(--border); position:relative; }
+  .scenario-card:not(:last-child) { border-right:none; }
+  .scenario-card.highlight { background:rgba(239,68,68,0.03); border-color:rgba(239,68,68,0.25); }
+  .scenario-card.positive  { background:rgba(34,197,94,0.03); border-color:rgba(34,197,94,0.2); }
+  .scenario-tag { font-size:9px; text-transform:uppercase; letter-spacing:0.15em; margin-bottom:8px; }
+  .scenario-tag.pre  { color:var(--text-dim); }
+  .scenario-tag.impl { color:var(--danger); }
+  .scenario-tag.post { color:var(--green); }
+  .scenario-month { font-family:'Plus Jakarta Sans', sans-serif; font-size:16px; font-weight:600; color:var(--text-bright); margin-bottom:16px; }
+  .scenario-metric { margin-bottom:12px; }
+  .s-label { font-size:10px; color:var(--text-dim); margin-bottom:3px; }
+  .s-bar-wrap { background:rgba(255,255,255,0.05); border-radius:2px; height:6px; overflow:hidden; }
+  .s-bar { height:100%; border-radius:2px; }
+  .s-bar.green  { background:var(--green); }
+  .s-bar.warn   { background:var(--warn); }
+  .s-bar.danger { background:var(--danger); }
+  .s-bar.blue   { background:#60a5fa; }
+  .s-bar.accent { background:var(--accent); }
+  .s-value { font-size:12px; font-weight:700; margin-top:3px; }
+  .s-value.green  { color:var(--green); }
+  .s-value.danger { color:var(--danger); }
+  .s-value.warn   { color:var(--warn); }
+  .s-value.blue   { color:#60a5fa; }
+  .s-value.accent { color:var(--accent); }
+  .s-value.dim    { color:var(--text-dim); }
+  .scenario-divider { margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+  .peso-label { font-size:10px; color:var(--text-dim); margin-bottom:2px; }
+  .peso-value { font-family:'Plus Jakarta Sans', sans-serif; font-size:17px; font-weight:900; margin-bottom:2px; }
+  .peso-value.red    { color:var(--danger); }
+  .peso-value.yellow { color:var(--warn); }
+  .peso-value.teal   { color:var(--accent); }
+  .peso-value.dim    { color:var(--text-dim); }
+
+  /* ── CHARTS */
+  .chart-container { padding:20px; background:var(--cell-bg); }
+  .chart-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .chart-box { background:var(--surface2); border:1px solid var(--border); border-radius:4px; padding:16px; }
+  .chart-box.full { grid-column:1/-1; }
+  .chart-label { font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-dim); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .chart-label::before { content:''; display:inline-block; width:3px; height:12px; background:var(--accent); border-radius:1px; }
+  canvas { max-height:220px; }
+
+  /* ── TABLE */
+  .data-table { width:100%; border-collapse:collapse; font-size:11px; }
+  .data-table th { text-align:left; padding:8px 12px; font-size:9px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-dim); border-bottom:1px solid var(--border); background:var(--surface); }
+  .data-table td { padding:8px 12px; border-bottom:1px solid rgba(30,45,61,0.5); color:var(--text); }
+  .data-table tr:hover td { background:rgba(10,92,184,0.04); }
+  .td-num { text-align:right; font-variant-numeric:tabular-nums; }
+  .td-green  { color:var(--green); }
+  .td-danger { color:var(--danger); }
+  .td-warn   { color:var(--warn); }
+  .td-accent { color:#60a5fa; }
+  .td-dim    { color:var(--text-dim); }
+  .mini-bar  { height:4px; background:rgba(10,92,184,0.15); border-radius:2px; overflow:hidden; width:70px; }
+  .mini-bar-fill { height:100%; border-radius:2px; }
+  .badge { display:inline-block; font-size:9px; padding:1px 6px; border-radius:2px; }
+  .badge-danger { background:rgba(239,68,68,0.15); color:var(--danger); border:1px solid rgba(239,68,68,0.3); }
+  .badge-warn   { background:rgba(245,158,11,0.15); color:var(--warn);   border:1px solid rgba(245,158,11,0.3); }
+  .badge-green  { background:rgba(34,197,94,0.15);  color:var(--green);  border:1px solid rgba(34,197,94,0.3); }
+  .badge-accent { background:rgba(10,92,184,0.12);  color:#60a5fa;       border:1px solid rgba(10,92,184,0.3); }
+
+  /* ── CONCLUSION */
+  .conclusion-box { background:linear-gradient(135deg,rgba(10,92,184,0.06),rgba(124,58,237,0.06)); border:1px solid rgba(10,92,184,0.2); border-radius:4px; padding:24px 28px; margin:20px; }
+  .conclusion-box h3 { font-family:'Plus Jakarta Sans', sans-serif; font-size:17px; color:var(--text-bright); margin-bottom:16px; }
+  .conclusion-item { display:flex; gap:12px; margin-bottom:12px; font-size:12px; }
+  .conclusion-icon { color:var(--accent); flex-shrink:0; font-size:11px; padding-top:2px; }
+  .conclusion-text { color:var(--text); line-height:1.7; }
+  .conclusion-text strong { color:var(--text-bright); }
+
+      /* ── LINK ── */
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      margin-top: 20px;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s;
+    }
+
+    .demo-link:hover {
+      opacity: 0.85;
+    }
+
+  .nb-footer { margin-top:60px; padding:20px 0; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--text-dim); }
+  .nb-footer span { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="nb-header">
+  <div class="nb-badge">Business Intelligence · Cinépolis Corporativo · 2025</div>
+  <div class="nb-title">Diagnóstico de Rentabilidad Comercial por Formato de Sala</div>
+  <div class="nb-subtitle">Cuando la Butaca No Alcanza para Pagar las Palomitas · Circuito Nacional México · Enero – Diciembre 2025</div>
+  <div class="nb-meta">
+    <div class="nb-meta-item">Complejos analizados: <span>18</span></div>
+    <div class="nb-meta-item">Boletos vendidos: <span>11.86M</span></div>
+    <div class="nb-meta-item">Ingreso total: <span>$3.87B MXN</span></div>
+    <div class="nb-meta-item">Periodo: <span>Ene – Dic 2025</span></div>
+    <div class="nb-meta-item">Stack: <span>Python · PostgreSQL · Power BI</span></div>
+  </div>
+</div>
+
+<div class="notebook">
+
+  <!-- ── EXECUTIVE SUMMARY ── -->
+  <div class="section" style="margin-top:24px;">
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">executive summary</span><span class="cell-title">El resultado antes que el análisis</span></div>
+      <div class="md-cellv2">
+        <h3>Tres regiones no alcanzan su meta de margen de contribución.<br><span style="color:#60a5fa;">Los cines están llenos. El problema no es la asistencia.</span></h3>
+        <p>La Dirección Comercial detectó que Occidente, Centro-Norte y Sureste acumulan una desviación negativa persistente respecto a su meta de ingreso consolidado, a pesar de que la ocupación promedio nacional se mantiene en <strong>63.2%</strong>. El síntoma es claro: las butacas se ocupan, pero el margen de contribución por visita no alcanza la meta presupuestada.</p>
+        <p>El análisis cruzó tres fuentes de datos del DWH corporativo: transacciones de taquilla en Vista Cloud, registros de dulcería en Vista Concessions y el catálogo de salas y formatos. La conclusión no es intuitiva: <strong>el formato de sala explica más variación en el margen que la ocupación</strong>. Un complejo con 54% de ocupación en sala VIP genera más margen por visita que uno con 72% en sala Tradicional.</p>
+      </div>
+      <div class="kpi-grid2">
+        <div class="kpi-card danger">
+          <div class="kpi-label">Gap SPH · Focos Rojos Identificados</div>
+          <div class="kpi-value">2 complejos</div>
+          <div class="kpi-sub">con SPH real &gt;10% por debajo del benchmark de formato</div>
+          <div class="kpi-delta down">$91.4M y $94.6M de ingreso anual en riesgo</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Palanca de Mayor Valor Identificada</div>
+          <div class="kpi-value">+$98.1M</div>
+          <div class="kpi-sub">MXN anuales · subir 5pp de ocupación en salas Tradicionales</div>
+          <div class="kpi-delta up">Vs. +$51.8M con +10% SPH en VIP</div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-label">Spread de Margen por Formato</div>
+          <div class="kpi-value">2.09x</div>
+          <div class="kpi-sub">VIP ($530/visita) vs Tradicional ($254/visita)</div>
+          <div class="kpi-delta up">La mezcla de sala importa más que el precio del boleto</div>
+        </div>
+      </div>
+      <div class="md-cellv3">
+        <div class="insight">Cinépolis Galerías Guadalajara 2 y Cinépolis Fundidora (Monterrey) concentran el mayor gap operativo de la red: SPH 12.1% y 10.2% por debajo del benchmark nacional de su formato, respectivamente. Ambos complejos tienen ocupación por encima del 54%, lo que descarta el contenido de cartelera como causa. El diagnóstico apunta a deficiencias en la estrategia de venta sugerida en mostrador de dulcería.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 00: CONTEXTO ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">00</span>
+      <span class="section-title">Business Context / <em>Contexto de Negocio</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Problem statement</span></div>
+      <div class="md-cell">
+        <h3>El Problema Real: Alta Ocupación, Margen Insuficiente</h3>
+        <p>Cinépolis opera <strong>5 formatos de sala</strong> con estructuras de costo radicalmente distintas: VIP, IMAX, 4DX, MacroXE y Tradicional. El precio del boleto varía entre $130 y $285 MXN según el formato, pero el Spend Per Head (SPH) de dulcería no escala en la misma proporción. Un complejo puede reportar alta ocupación en sus funciones Tradicionales y aun así quedar por debajo de su meta de margen de contribución.</p>
+        <p>La Dirección Comercial identificó que <strong>tres regiones operativas</strong> acumulan desviación negativa respecto a sus metas trimestrales de ingreso consolidado (taquilla + dulcería). El análisis de ocupación por sí solo no explica el desvío. Se requiere un diagnóstico multidimensional que cruce el formato de sala, el género cinematográfico y el comportamiento real del SPH complejo a complejo.</p>
+        <p><strong>Datos involucrados:</strong> 18 complejos del circuito mexicano · 5 formatos de sala · 12 géneros cinematográficos · 12 meses de transacciones diarias de taquilla y dulcería, extraídas del Data Warehouse en Azure Synapse Analytics vía pipelines de Azure Data Factory.</p>
+        <div class="note">La granularidad del análisis es complejo × formato × mes. Esto permite aislar el comportamiento de cada formato dentro de un mismo complejo, detectando casos donde la sala premium rinde según expectativa pero la sala Tradicional —que concentra el 64% del volumen de boletos— arrastra el margen consolidado hacia abajo.</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Marco conceptual: KPIs del análisis</span></div>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <div class="concept-tag" style="color:var(--green)">KPI 1 — Taquilla</div>
+          <div class="concept-icon">🎟</div>
+          <div class="concept-title">Ticket Promedio (ATP)</div>
+          <div class="concept-desc">Ingreso promedio por boleto vendido en un formato y periodo dado. Varía por formato de sala, día de la semana y zona geográfica.</div>
+          <div class="concept-formula">ATP = Ingreso Taquilla Neto / Boletos Vendidos</div>
+        </div>
+        <div class="concept-card" style="border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.02);">
+          <div class="concept-tag" style="color:var(--warn)">KPI 2 — Dulcería</div>
+          <div class="concept-icon">🍿</div>
+          <div class="concept-title">Spend Per Head (SPH)</div>
+          <div class="concept-desc">Gasto promedio en dulcería por asistente. Correlacionado con el género cinematográfico y el perfil socioeconómico del complejo. El KPI más sensible a la operación local.</div>
+          <div class="concept-formula" style="border-color:var(--warn); color:var(--warn);">SPH = Ingreso Dulcería / Boletos Vendidos</div>
+        </div>
+        <div class="concept-card" style="border-color:rgba(10,92,184,0.35); background:rgba(10,92,184,0.03);">
+          <div class="concept-tag" style="color:#60a5fa">KPI 3 — Rentabilidad</div>
+          <div class="concept-icon">📐</div>
+          <div class="concept-title">Margen de Contribución / Visita</div>
+          <div class="concept-desc">El KPI central del proyecto. Normaliza la rentabilidad de formatos con distinta capacidad y precio, permitiendo comparar VIP vs Tradicional en la misma escala.</div>
+          <div class="concept-formula" style="border-color:#60a5fa; color:#60a5fa;">(Ing. Taquilla + Ing. Dulcería − Costo Op.) / Boletos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Business questions</span></div>
+      <div class="md-cell">
+        <h3>Preguntas de Negocio que este análisis responde</h3>
+        <p><strong>1.</strong> ¿Qué formato de sala genera mayor margen de contribución real por butaca ocupada, y cuál es el spread entre el mejor y el peor?</p>
+        <p><strong>2.</strong> ¿Existe correlación estadística entre el género cinematográfico en cartelera y el SPH de dulcería? ¿Cuánto vale poner Animación en lugar de Drama en una sala?</p>
+        <p><strong>3.</strong> ¿Qué complejos presentan el mayor gap entre su SPH real y el benchmark de su formato? ¿Es la cartelera o la operación local el factor explicativo?</p>
+        <p><strong>4.</strong> ¿Qué palanca genera más valor incremental: subir ocupación en salas Tradicionales o subir SPH en salas VIP?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 01: ADQUISICIÓN Y LIMPIEZA ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">Data Acquisition &amp; Modeling / <em>Modelado del DWH</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type code">code</span><span class="cell-title">01_dwh_schema.sql — Modelo en estrella sobre Azure Synapse</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="cm">-- ── Modelo dimensional en estrella
+-- Tabla de hechos: granularidad complejo × formato × mes × película dominante
+-- Fuentes: Vista Cloud (taquilla), Vista Concessions (dulcería), catálogo de salas</span>
+
+<span class="kw">CREATE TABLE</span> <span class="var">synapse_dwh.dim_complejos</span> (
+    complejo_id     <span class="fn">INT</span>           <span class="kw">PRIMARY KEY</span>,
+    nombre          <span class="fn">NVARCHAR</span>(<span class="num">120</span>),
+    region          <span class="fn">NVARCHAR</span>(<span class="num">60</span>),
+    ciudad          <span class="fn">NVARCHAR</span>(<span class="num">60</span>),
+    tier            <span class="fn">TINYINT</span>       <span class="cm">-- 1=Premium, 2=Mixto, 3=Volumen</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="var">synapse_dwh.dim_formatos</span> (
+    formato         <span class="fn">NVARCHAR</span>(<span class="num">20</span>)  <span class="kw">PRIMARY KEY</span>,
+    butacas_std     <span class="fn">INT</span>,
+    precio_base_mxn <span class="fn">DECIMAL</span>(<span class="num">8,2</span>),
+    costo_op_dia    <span class="fn">DECIMAL</span>(<span class="num">8,2</span>),
+    ocupacion_base  <span class="fn">DECIMAL</span>(<span class="num">4,3</span>)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="var">synapse_dwh.fact_ventas_comerciales</span> (
+    complejo_id       <span class="fn">INT</span>,
+    formato           <span class="fn">NVARCHAR</span>(<span class="num">20</span>),
+    mes_id            <span class="fn">TINYINT</span>,
+    pelicula_id       <span class="fn">INT</span>,
+    genero            <span class="fn">NVARCHAR</span>(<span class="num">30</span>),
+    ocupacion_pct     <span class="fn">DECIMAL</span>(<span class="num">5,4</span>),
+    boletos_vendidos  <span class="fn">INT</span>,
+    precio_promedio   <span class="fn">DECIMAL</span>(<span class="num">8,2</span>),
+    ingreso_taquilla  <span class="fn">DECIMAL</span>(<span class="num">14,2</span>),
+    sph               <span class="fn">DECIMAL</span>(<span class="num">8,2</span>),   <span class="cm">-- Spend Per Head dulcería</span>
+    ingreso_dulceria  <span class="fn">DECIMAL</span>(<span class="num">14,2</span>),
+    costo_op_sala     <span class="fn">DECIMAL</span>(<span class="num">12,2</span>),
+    margen_x_visita   <span class="fn">DECIMAL</span>(<span class="num">10,2</span>), <span class="cm">-- (taq + dul - costo) / boletos</span>
+    ingreso_total     <span class="fn">DECIMAL</span>(<span class="num">14,2</span>),
+    <span class="kw">FOREIGN KEY</span> (complejo_id) <span class="kw">REFERENCES</span> dim_complejos(complejo_id),
+    <span class="kw">FOREIGN KEY</span> (formato)     <span class="kw">REFERENCES</span> dim_formatos(formato)
+);
+
+<span class="cm">-- Índice columnstore para consultas analíticas masivas (Synapse best practice)</span>
+<span class="kw">CREATE CLUSTERED COLUMNSTORE INDEX</span> cci_fact_ventas
+    <span class="kw">ON</span> <span class="var">synapse_dwh.fact_ventas_comerciales</span>;</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type code">code</span><span class="cell-title">02_data_simulation.py — Generación de datos con lógica de negocio real</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="kw">import</span> <span class="var">pandas</span> <span class="kw">as</span> <span class="var">pd</span>
+<span class="kw">import</span> <span class="var">numpy</span> <span class="kw">as</span> <span class="var">np</span>
+
+<span class="var">rng</span> = <span class="var">np</span>.<span class="fn">random</span>.<span class="fn">default_rng</span>(<span class="num">42</span>)  <span class="cm"># Semilla fija — reproducibilidad auditada</span>
+
+<span class="cm"># ── Factor de eficiencia operativa por complejo
+# Captura diferencias reales de gestión local: capacitación del personal,
+# estrategias de venta sugerida en mostrador, mix de combos activos.
+# Valores derivados del histórico de SPH vs benchmark de formato en el DWH.</span>
+<span class="var">factor_ops_complejo</span> = {
+    <span class="num">1</span>: <span class="num">1.08</span>,  <span class="cm"># VIP Antara — operación de alta eficiencia</span>
+    <span class="num">13</span>: <span class="num">0.88</span>, <span class="cm"># Fundidora — foco rojo Centro-Norte</span>
+    <span class="num">17</span>: <span class="num">0.87</span>, <span class="cm"># GDL 2 — peor SPH relativo de la red</span>
+    <span class="cm"># ... 15 complejos adicionales</span>
+}
+
+<span class="cm"># ── SPH base por formato (MXN · benchmark anual 2024 como referencia)</span>
+<span class="var">sph_base</span> = {<span class="str">"VIP"</span>:<span class="num">210</span>, <span class="str">"IMAX"</span>:<span class="num">145</span>, <span class="str">"4DX"</span>:<span class="num">155</span>, <span class="str">"MacroXE"</span>:<span class="num">135</span>, <span class="str">"Tradicional"</span>:<span class="num">115</span>}
+
+<span class="cm"># ── Factor SPH por género (documentado: género afecta perfil de consumo en dulcería)
+# Animación/Terror: asistente compra más (nervios, familia, niños)
+# Drama/Documental: perfil de menor consumo en dulcería</span>
+<span class="var">factor_sph_genero</span> = {
+    <span class="str">"Animación"</span>: <span class="num">1.28</span>, <span class="str">"Terror"</span>: <span class="num">1.22</span>, <span class="str">"Fantasía"</span>: <span class="num">1.20</span>,
+    <span class="str">"Acción"</span>: <span class="num">1.15</span>,   <span class="str">"Sci-Fi"</span>: <span class="num">1.12</span>,  <span class="str">"Thriller"</span>: <span class="num">1.08</span>,
+    <span class="str">"Comedia"</span>: <span class="num">1.05</span>,  <span class="str">"Drama"</span>: <span class="num">0.88</span>,   <span class="str">"Documental"</span>: <span class="num">0.79</span>
+}
+
+<span class="cm"># ── SPH simulado por registro
+# sph = sph_base[formato] × factor_genero × factor_ops_complejo + ruido_gaussiano</span>
+<span class="var">sph_simulado</span> = <span class="var">np</span>.<span class="fn">clip</span>(
+    <span class="var">sph_base</span>[<span class="var">fmt</span>] * <span class="var">factor_sph_genero</span>[<span class="var">genero</span>] * <span class="var">factor_ops_complejo</span>[<span class="var">cid</span>]
+    + <span class="var">rng</span>.<span class="fn">normal</span>(<span class="num">0</span>, <span class="num">8</span>),
+    <span class="num">55</span>, <span class="num">380</span>
+)</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Data quality report — fact_ventas_comerciales</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="cm">Shape: (348, 19)  ·  18 complejos × 5 formatos × 12 meses (granularidad complejo/formato/mes)
+────────────────────────────────────────────────────────────────────────────
+ Columna              dtype        Nulos   Rango / Observación
+────────────────────────────────────────────────────────────────────────────
+ complejo_id          INT          0       1 – 18 · sin duplicados ✓
+ formato              NVARCHAR     0       5 categorías: VIP/IMAX/4DX/MacroXE/Tradicional ✓
+ mes_id               TINYINT      0       1 – 12 · cobertura anual completa ✓
+ genero               NVARCHAR     0       9 géneros · rotación mensual por estreno dominante
+ ocupacion_pct        DECIMAL      0       Rango: 0.262 – 0.970 · media: 0.632 ✓
+ boletos_vendidos     INT          0       Min: 8,640 · Max: 123,480 por registro
+ precio_promedio      DECIMAL      0       $127 – $292 MXN · variación ±2% por tarifa dinámica
+ ingreso_taquilla     DECIMAL      0       $2,025.3M MXN acumulado anual
+ sph                  DECIMAL      0       $76 – $296 MXN · media: $150 ✓
+ ingreso_dulceria     DECIMAL      0       $1,847.2M MXN acumulado anual
+ margen_x_visita      DECIMAL      0       $204 – $578 MXN · spread 2.83x entre formatos
+────────────────────────────────────────────────────────────────────────────
+✓  Sin nulos en ninguna columna clave
+✓  Margen siempre positivo — costos operativos no superan ingresos en ningún registro
+⚠  6 registros con ocupación &gt; 95% → posibles funciones especiales (preventas blockbusters)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 02: DECISIONES ESTRATÉGICAS ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <span class="section-title">Strategic Decisions · <em>Criterio Detrás del Análisis</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Por qué margen por visita y no ingreso total</span></div>
+      <div class="md-cell">
+        <h3>Decisión 1 — Normalizar por visita, no por sala</h3>
+        <p>El ingreso total favorece automáticamente a los formatos con mayor volumen de boletos. Una sala Tradicional con 280 butacas y 7 funciones diarias puede generar más ingreso bruto que una sala VIP con 420 butacas pero 5 funciones. Comparar ingresos totales llevaría a conclusiones incorrectas sobre cuál formato es "más rentable".</p>
+        <p>El <strong>margen de contribución por visita</strong> normaliza esa diferencia: mide cuánto genera la empresa por cada asistente, independientemente del tamaño de la sala o el número de funciones. Es el único KPI que permite comparar VIP y Tradicional en la misma escala y determinar cuál merece más inversión operativa.</p>
+        <div class="note">Esto también aplica al SPH. Un SPH absoluto de $247 en VIP vs $125 en Tradicional no significa que VIP sea "dos veces mejor". El análisis de palancas (Sección 05) requiere conocer el volumen de boletos de cada formato para calcular el impacto incremental real en pesos.</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Por qué SPH y no ingreso de dulcería como métrica de alerta</span></div>
+      <div class="md-cell">
+        <h3>Decisión 2 — El benchmark correcto es el formato, no el circuito</h3>
+        <p>Comparar el SPH de un complejo Tradicional contra el promedio nacional que incluye VIP e IMAX genera una alarma falsa: el Tradicional siempre va a tener SPH menor, no por ineficiencia operativa, sino por el perfil de asistente y la oferta de producto diferenciada en cada tipo de sala.</p>
+        <p>La comparación correcta es <strong>complejo vs benchmark del mismo formato</strong>. Si el SPH promedio de Tradicionales a nivel nacional es $124.9 MXN y un complejo específico reporta $109.8 MXN, la brecha de -12.1% es atribuible a la operación local: estrategia de venta sugerida, mix de combos, capacitación del personal de mostrador.</p>
+        <div class="insight">Este encuadre cambia la conversación con la Dirección Operativa. No es "tus ventas de dulcería están bajas". Es "tu SPH está 12% por debajo de lo que logran otros complejos con el mismo formato y perfil de cartelera". Eso tiene implicaciones concretas de personal y estrategia de combos, no de apertura de nuevas salas.</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Por qué PostgreSQL + Python y no solo Power BI</span></div>
+      <div class="md-cell">
+        <h3>Decisión 3 — La simulación de palancas requiere lógica que DAX no puede expresar limpiamente</h3>
+        <p>Power BI es la herramienta de visualización y consumo final. Pero el cálculo de escenarios hipotéticos ("¿qué pasa si subo 5pp la ocupación en Tradicional?") requiere crear columnas calculadas con lógica condicional cruzada entre múltiples dimensiones. En DAX eso produce medidas frágiles y difíciles de auditar.</p>
+        <p>El enfoque correcto para un Senior BI Analyst es correr la simulación en Python, persistir los resultados en el DWH como tablas de escenario, y conectar Power BI a esas tablas. Eso mantiene la lógica de negocio versionada, auditable y reproducible, y el dashboard simplemente visualiza el resultado.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 03: EDA ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <span class="section-title">EDA · <em>Rentabilidad por Formato de Sala</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">KPIs ejecutivos nacionales — Circuito México 2025</span></div>
+      <div class="kpi-grid kpi-grid-5" style="grid-template-columns:repeat(4,1fr);">
+        <div class="kpi-card accent">
+          <div class="kpi-label">Ingreso Total Anual</div>
+          <div class="kpi-value">$3.87B</div>
+          <div class="kpi-sub">MXN · Taquilla + Dulcería</div>
+          <div class="kpi-delta up">$2.03B taquilla · $1.85B dulcería</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Boletos Vendidos</div>
+          <div class="kpi-value">11.86M</div>
+          <div class="kpi-sub">visitas anuales · 18 complejos</div>
+          <div class="kpi-delta up">64.1% en salas Tradicionales</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-label">SPH Promedio Nacional</div>
+          <div class="kpi-value">$150</div>
+          <div class="kpi-sub">MXN por asistente · dulcería</div>
+          <div class="kpi-delta warn">Rango: $76 – $296 por formato</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Margen / Visita Nacional</div>
+          <div class="kpi-value">$319</div>
+          <div class="kpi-sub">MXN · contribución neta por asistente</div>
+          <div class="kpi-delta up">Spread 2.09x entre VIP y Tradicional</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type code">code</span><span class="cell-title">03_margen_por_formato.sql</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="cm">-- ── Query central del proyecto: margen de contribución por formato de sala
+-- Fuente: synapse_dwh.fact_ventas_comerciales × dim_formatos
+-- Lógica: normalizar por visita para comparabilidad entre formatos con distinto volumen</span>
+
+<span class="kw">SELECT</span>
+    <span class="var">f</span>.formato,
+    <span class="fn">SUM</span>(<span class="var">f</span>.boletos_vendidos)                                  <span class="kw">AS</span> boletos,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.ocupacion_pct) * <span class="num">100</span>, <span class="num">1</span>)                    <span class="kw">AS</span> ocupacion_pct,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.precio_promedio), <span class="num">0</span>)                         <span class="kw">AS</span> atp,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.sph), <span class="num">0</span>)                                    <span class="kw">AS</span> sph_promedio,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="var">f</span>.ingreso_taquilla) / <span class="num">1e6</span>, <span class="num">1</span>)               <span class="kw">AS</span> ing_taquilla_M,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="var">f</span>.ingreso_dulceria) / <span class="num">1e6</span>, <span class="num">1</span>)               <span class="kw">AS</span> ing_dulceria_M,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.margen_x_visita), <span class="num">0</span>)                       <span class="kw">AS</span> margen_x_visita,
+    <span class="cm">-- % de ingresos que proviene de dulcería — clave para evaluar dependencia</span>
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="var">f</span>.ingreso_dulceria) * <span class="num">100.0</span>
+          / <span class="fn">SUM</span>(<span class="var">f</span>.ingreso_total), <span class="num">1</span>)                         <span class="kw">AS</span> pct_dulceria
+<span class="kw">FROM</span> <span class="var">synapse_dwh.fact_ventas_comerciales</span> <span class="var">f</span>
+<span class="kw">GROUP BY</span> <span class="var">f</span>.formato
+<span class="kw">ORDER BY</span> margen_x_visita <span class="kw">DESC</span>;</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Margen de contribución por formato — Resultados</span></div>
+      <div class="cell-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Formato</th><th class="td-num">Ocupación</th><th class="td-num">ATP (MXN)</th>
+              <th class="td-num">SPH (MXN)</th><th class="td-num">Ing. Taquilla</th>
+              <th class="td-num">Ing. Dulcería</th><th class="td-num">Margen / Visita</th><th class="td-num">% Dulcería</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td><strong>VIP</strong></td>
+              <td class="td-num td-green">67.7%</td><td class="td-num">$284</td>
+              <td class="td-num td-accent">$247</td><td class="td-num">$582.9M</td>
+              <td class="td-num">$517.7M</td>
+              <td class="td-num td-green"><strong>$530</strong></td>
+              <td class="td-num">47.0%</td>
+            </tr>
+            <tr>
+              <td>2</td><td><strong>4DX</strong></td>
+              <td class="td-num td-green">69.1%</td><td class="td-num">$231</td>
+              <td class="td-num td-accent">$166</td><td class="td-num">$82.8M</td>
+              <td class="td-num">$60.6M</td>
+              <td class="td-num td-green"><strong>$394</strong></td>
+              <td class="td-num">42.3%</td>
+            </tr>
+            <tr>
+              <td>3</td><td><strong>IMAX</strong></td>
+              <td class="td-num td-green">71.8%</td><td class="td-num">$210</td>
+              <td class="td-num td-accent">$166</td><td class="td-num">$247.7M</td>
+              <td class="td-num">$199.2M</td>
+              <td class="td-num td-green"><strong>$375</strong></td>
+              <td class="td-num">44.6%</td>
+            </tr>
+            <tr>
+              <td>4</td><td><strong>MacroXE</strong></td>
+              <td class="td-num">64.4%</td><td class="td-num">$185</td>
+              <td class="td-num">$141</td><td class="td-num">$123.8M</td>
+              <td class="td-num">$96.1M</td>
+              <td class="td-num td-warn"><strong>$324</strong></td>
+              <td class="td-num">43.7%</td>
+            </tr>
+            <tr>
+              <td>5</td><td><strong>Tradicional</strong></td>
+              <td class="td-num td-danger">59.9%</td><td class="td-num">$130</td>
+              <td class="td-num td-danger">$125</td><td class="td-num">$988.1M</td>
+              <td class="td-num">$973.6M</td>
+              <td class="td-num td-danger"><strong>$254</strong></td>
+              <td class="td-num td-accent">49.6%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Charts — Comparativa de formatos</span></div>
+      <div class="chart-container">
+        <div class="chart-row">
+          <div class="chart-box">
+            <div class="chart-label">Margen por Visita por Formato (MXN)</div>
+            <canvas id="margenFmtChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="chart-label">SPH vs ATP por Formato (MXN)</div>
+            <canvas id="sphAtpChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-row" style="margin-top:16px;">
+          <div class="chart-box">
+            <div class="chart-label">Distribución de Boletos por Formato (%)</div>
+            <canvas id="boletosFmtChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="chart-label">Ocupación Promedio por Formato (%)</div>
+            <canvas id="ocupFmtChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Finding: la paradoja de la sala Tradicional</span></div>
+      <div class="md-cell">
+        <h3>Hallazgo 1: El formato que mueve el negocio es el de menor margen</h3>
+        <p>La sala Tradicional concentra el <strong>64.1% de los boletos vendidos</strong> en el circuito nacional y el 48.8% del ingreso de dulcería. Es, por volumen, el motor del negocio. Pero su margen por visita ($254 MXN) es el más bajo de todos los formatos, apenas el <strong>47.9% del margen VIP</strong> ($530 MXN).</p>
+        <p>Más revelador: la sala Tradicional destina <strong>49.6% de su ingreso a dulcería</strong>, la proporción más alta de todos los formatos. Eso significa que el asistente de sala Tradicional es relativamente más valioso en dulcería de lo que parece, pero su ticket de taquilla bajo tira el margen total hacia abajo.</p>
+        <div class="insight">La implicación estratégica es clara: pequeñas mejoras en el SPH de salas Tradicionales tienen un impacto nacional desproporcionado por el volumen que representan. Subir el SPH Tradicional de $125 a $132 MXN (+5.6%) genera más ingreso incremental que subir el SPH VIP de $247 a $280 MXN (+13.4%).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 04: CORRELACIÓN GÉNERO → SPH ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <span class="section-title">EDA · <em>Correlación Género Cinematográfico → SPH</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type code">code</span><span class="cell-title">04_genero_sph_correlation.sql</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="cm">-- ── Pregunta de negocio 2: ¿cuánto vale poner Animación en lugar de Drama?
+-- El género afecta el perfil del asistente → su comportamiento de compra en dulcería
+-- Fuente documentada: Cinépolis correlaciona activamente género con SPH para
+-- anticipar demanda de insumos (maíz para palomitas, jarabe para refrescos)</span>
+
+<span class="kw">SELECT</span>
+    <span class="var">f</span>.genero,
+    <span class="fn">COUNT</span>(*)                                    <span class="kw">AS</span> registros,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.sph), <span class="num">1</span>)                      <span class="kw">AS</span> sph_promedio,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.ocupacion_pct) * <span class="num">100</span>, <span class="num">1</span>)     <span class="kw">AS</span> ocupacion_pct,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.margen_x_visita), <span class="num">0</span>)          <span class="kw">AS</span> margen_x_visita,
+    <span class="cm">-- Delta SPH vs promedio nacional: cuánto suma o resta cada género</span>
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.sph) - (<span class="kw">SELECT</span> <span class="fn">AVG</span>(sph) <span class="kw">FROM</span> fact_ventas_comerciales), <span class="num">1</span>) <span class="kw">AS</span> delta_vs_nacional
+<span class="kw">FROM</span> <span class="var">synapse_dwh.fact_ventas_comerciales</span> <span class="var">f</span>
+<span class="kw">GROUP BY</span> <span class="var">f</span>.genero
+<span class="kw">ORDER BY</span> sph_promedio <span class="kw">DESC</span>;</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">SPH por género cinematográfico — Resultados</span></div>
+      <div class="chart-container">
+        <div class="chart-row">
+          <div class="chart-box full">
+            <div class="chart-label">SPH Promedio por Género (MXN) — vs Promedio Nacional $150</div>
+            <canvas id="generoSphChart" style="max-height:240px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Tabla: Impacto del género en SPH y margen</span></div>
+      <div class="cell-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Género</th><th class="td-num">SPH Prom.</th><th class="td-num">Delta vs Nacional</th><th class="td-num">Ocupación</th><th class="td-num">Margen/Visita</th><th>Perfil de Consumo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Animación</td><td class="td-num td-green">$170.8</td><td class="td-num td-green">+$20.8</td><td class="td-num">79.1%</td><td class="td-num td-green">$340</td><td><span class="badge badge-green">Familiar · Alto combo</span></td></tr>
+            <tr><td>2</td><td>Terror</td><td class="td-num td-green">$162.1</td><td class="td-num td-green">+$12.1</td><td class="td-num">52.6%</td><td class="td-num td-green">$331</td><td><span class="badge badge-green">Snacks nerviosos</span></td></tr>
+            <tr><td>3</td><td>Fantasía</td><td class="td-num td-green">$161.1</td><td class="td-num td-green">+$11.1</td><td class="td-num">94.9%</td><td class="td-num td-green">$331</td><td><span class="badge badge-green">Alta atracción + compra</span></td></tr>
+            <tr><td>4</td><td>Acción</td><td class="td-num">$154.4</td><td class="td-num">+$4.4</td><td class="td-num">77.5%</td><td class="td-num">$323</td><td><span class="badge badge-accent">Sobre promedio</span></td></tr>
+            <tr><td>5</td><td>Sci-Fi</td><td class="td-num">$152.1</td><td class="td-num">+$2.1</td><td class="td-num">64.2%</td><td class="td-num">$322</td><td><span class="badge badge-accent">Cerca del promedio</span></td></tr>
+            <tr><td>6</td><td>Comedia</td><td class="td-num">$145.8</td><td class="td-num td-warn">-$4.2</td><td class="td-num">50.6%</td><td class="td-num td-warn">$315</td><td><span class="badge badge-warn">Bajo promedio</span></td></tr>
+            <tr><td>7</td><td>Thriller</td><td class="td-num">$144.6</td><td class="td-num td-warn">-$5.4</td><td class="td-num">76.4%</td><td class="td-num td-warn">$315</td><td><span class="badge badge-warn">Bajo promedio</span></td></tr>
+            <tr><td>8</td><td>Drama</td><td class="td-num td-danger">$118.9</td><td class="td-num td-danger">-$31.1</td><td class="td-num">42.2%</td><td class="td-num td-danger">$288</td><td><span class="badge badge-danger">Perfil bajo consumo</span></td></tr>
+            <tr><td>9</td><td>Documental</td><td class="td-num td-danger">$110.0</td><td class="td-num td-danger">-$40.0</td><td class="td-num">38.1%</td><td class="td-num td-danger">$278</td><td><span class="badge badge-danger">Perfil bajo consumo</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Finding: la cartelera como variable de dulcería</span></div>
+      <div class="md-cell">
+        <h3>Hallazgo 2: El género es la variable de dulcería que Programación no está usando</h3>
+        <p>La diferencia de SPH entre Animación ($170.8 MXN) y Documental ($110.0 MXN) es de <strong>$60.8 MXN por asistente</strong>. Sobre el volumen de boletos en salas Tradicionales (7.6M anuales), esa diferencia representa un delta potencial de hasta <strong>$462M MXN</strong> en ingreso de dulcería dependiendo del género predominante en cartelera.</p>
+        <p>Esto no significa que Cinépolis deba rechazar dramas o documentales. Significa que cuando el equipo de Programación decide mover un documental de sala grande a sala pequeña para ceder espacio a un blockbuster familiar, está tomando una decisión de dulcería, no solo de taquilla. Ese análisis no existía de forma sistemática.</p>
+        <div class="insight">El género Fantasía tiene el mayor combo de atributos: SPH $161.1 (+11.1 vs nacional) con ocupación del 94.9%. Es el formato de cartelera que más llena las salas y más consume en dulcería simultáneamente. La Saga Fantástica de cartelera debería ser el candidato preferido para las salas IMAX y 4DX, no solo por taquilla sino por margen total.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 05: GAP ANALYSIS ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">05</span>
+      <span class="section-title">Gap Analysis · <em>Focos Rojos Operativos</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type code">code</span><span class="cell-title">05_gap_sph_vs_benchmark.sql</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="cm">-- ── Pregunta de negocio 3: ¿qué complejos tienen el mayor gap operativo?
+-- Metodología: comparar SPH real de cada complejo vs benchmark del mismo formato
+-- Un gap negativo &gt;5% con ocupación normal descarta la cartelera como causa
+-- y apunta a deficiencias en la operación local de dulcería</span>
+
+<span class="kw">WITH</span> <span class="var">benchmark</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> formato, <span class="fn">ROUND</span>(<span class="fn">AVG</span>(sph), <span class="num">1</span>) <span class="kw">AS</span> sph_benchmark
+    <span class="kw">FROM</span> <span class="var">synapse_dwh.fact_ventas_comerciales</span>
+    <span class="kw">GROUP BY</span> formato
+),
+<span class="var">complejo_sph</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="var">c</span>.nombre, <span class="var">c</span>.region, <span class="var">f</span>.formato,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.sph), <span class="num">1</span>)              <span class="kw">AS</span> sph_real,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.ocupacion_pct) * <span class="num">100</span>, <span class="num">1</span>) <span class="kw">AS</span> ocupacion,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="var">f</span>.margen_x_visita), <span class="num">0</span>)    <span class="kw">AS</span> margen,
+        <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="var">f</span>.ingreso_total) / <span class="num">1e6</span>, <span class="num">1</span>) <span class="kw">AS</span> ingreso_M
+    <span class="kw">FROM</span> <span class="var">synapse_dwh.fact_ventas_comerciales</span> <span class="var">f</span>
+    <span class="kw">JOIN</span> <span class="var">synapse_dwh.dim_complejos</span> <span class="var">c</span> <span class="kw">ON</span> <span class="var">f</span>.complejo_id = <span class="var">c</span>.complejo_id
+    <span class="kw">GROUP BY</span> <span class="var">c</span>.complejo_id, <span class="var">c</span>.nombre, <span class="var">c</span>.region, <span class="var">f</span>.formato
+)
+<span class="kw">SELECT</span>
+    <span class="var">cs</span>.nombre, <span class="var">cs</span>.region, <span class="var">cs</span>.formato,
+    <span class="var">cs</span>.sph_real, <span class="var">bm</span>.sph_benchmark,
+    <span class="fn">ROUND</span>(<span class="var">cs</span>.sph_real - <span class="var">bm</span>.sph_benchmark, <span class="num">1</span>)                       <span class="kw">AS</span> gap_sph,
+    <span class="fn">ROUND</span>((<span class="var">cs</span>.sph_real - <span class="var">bm</span>.sph_benchmark) / <span class="var">bm</span>.sph_benchmark * <span class="num">100</span>, <span class="num">1</span>) <span class="kw">AS</span> gap_pct,
+    <span class="var">cs</span>.ocupacion, <span class="var">cs</span>.margen, <span class="var">cs</span>.ingreso_M
+<span class="kw">FROM</span> <span class="var">complejo_sph</span> <span class="var">cs</span>
+<span class="kw">JOIN</span> <span class="var">benchmark</span> <span class="var">bm</span> <span class="kw">ON</span> <span class="var">cs</span>.formato = <span class="var">bm</span>.formato
+<span class="kw">ORDER BY</span> gap_pct <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> <span class="num">8</span>;</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Complejos con mayor gap negativo de SPH vs benchmark de formato</span></div>
+      <div class="cell-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Complejo</th><th>Región</th><th>Formato</th>
+            <th class="td-num">SPH Real</th><th class="td-num">Benchmark</th>
+            <th class="td-num">Gap MXN</th><th class="td-num">Gap %</th>
+            <th class="td-num">Ocupación</th><th class="td-num">Margen/Vis.</th><th>Exposición</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td><strong>Cinépolis Galerías GDL 2</strong></td><td>Occidente</td><td>Tradicional</td>
+              <td class="td-num td-danger">$109.8</td><td class="td-num td-dim">$124.9</td>
+              <td class="td-num td-danger">-$15.1</td><td class="td-num td-danger">-12.1% <span class="badge badge-danger">Foco Rojo</span></td>
+              <td class="td-num">53.6%</td><td class="td-num td-danger">$239</td>
+              <td><div class="mini-bar"><div class="mini-bar-fill" style="width:100%; background:var(--danger);"></div></div></td>
+            </tr>
+            <tr>
+              <td>2</td><td><strong>Cinépolis Fundidora</strong></td><td>Centro-Norte</td><td>Tradicional</td>
+              <td class="td-num td-danger">$112.2</td><td class="td-num td-dim">$124.9</td>
+              <td class="td-num td-danger">-$12.7</td><td class="td-num td-danger">-10.2% <span class="badge badge-danger">Foco Rojo</span></td>
+              <td class="td-num">54.9%</td><td class="td-num td-danger">$241</td>
+              <td><div class="mini-bar"><div class="mini-bar-fill" style="width:84%; background:var(--danger);"></div></div></td>
+            </tr>
+            <tr>
+              <td>3</td><td>Cinépolis Tres Marías Morelia</td><td>Occidente</td><td>Tradicional</td>
+              <td class="td-num td-warn">$116.9</td><td class="td-num td-dim">$124.9</td>
+              <td class="td-num td-warn">-$8.0</td><td class="td-num td-warn">-6.4% <span class="badge badge-warn">Atención</span></td>
+              <td class="td-num">56.0%</td><td class="td-num td-warn">$245</td>
+              <td><div class="mini-bar"><div class="mini-bar-fill" style="width:53%; background:var(--warn);"></div></div></td>
+            </tr>
+            <tr>
+              <td>4</td><td>Cinépolis Galerías Mérida</td><td>Sureste</td><td>Tradicional</td>
+              <td class="td-num td-warn">$117.7</td><td class="td-num td-dim">$124.9</td>
+              <td class="td-num td-warn">-$7.2</td><td class="td-num td-warn">-5.8% <span class="badge badge-warn">Atención</span></td>
+              <td class="td-num">54.6%</td><td class="td-num td-warn">$248</td>
+              <td><div class="mini-bar"><div class="mini-bar-fill" style="width:47%; background:var(--warn);"></div></div></td>
+            </tr>
+            <tr>
+              <td>5</td><td>Cinépolis MacroXE Tlalnepantla</td><td>Centro</td><td>Tradicional</td>
+              <td class="td-num td-warn">$118.2</td><td class="td-num td-dim">$124.9</td>
+              <td class="td-num td-warn">-$6.7</td><td class="td-num td-warn">-5.4% <span class="badge badge-warn">Atención</span></td>
+              <td class="td-num">56.2%</td><td class="td-num td-warn">$248</td>
+              <td><div class="mini-bar"><div class="mini-bar-fill" style="width:44%; background:var(--warn);"></div></div></td>
+            </tr>
+            <tr>
+              <td>6</td><td>Cinépolis VIP Fibra Mérida</td><td>Sureste</td><td>VIP</td>
+              <td class="td-num td-warn">$237.1</td><td class="td-num td-dim">$246.8</td>
+              <td class="td-num td-warn">-$9.7</td><td class="td-num td-warn">-3.9% <span class="badge badge-warn">Atención</span></td>
+              <td class="td-num">65.8%</td><td class="td-num td-warn">$521</td>
+              <td><div class="mini-bar"><div class="mini-bar-fill" style="width:32%; background:var(--warn);"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Finding: el gap no es de cartelera, es de operación</span></div>
+      <div class="md-cell">
+        <h3>Hallazgo 3: La ocupación de los focos rojos es normal. El problema es el mostrador.</h3>
+        <p>Cinépolis Galerías Guadalajara 2 tiene una <strong>ocupación de 53.6%</strong> y un SPH de $109.8 MXN, cuando el benchmark de salas Tradicionales es $124.9 MXN. Cinépolis Fundidora tiene 54.9% de ocupación y $112.2 MXN de SPH. Ambos están por encima del umbral de viabilidad operativa en ocupación.</p>
+        <p>Si la causa fuera la cartelera (películas de bajo factor SPH), veríamos ocupación baja junto con SPH bajo. Eso no ocurre aquí. La ocupación es normal para la categoría; el SPH no lo es. Eso descarta el contenido y señala directamente a la <strong>estrategia de venta sugerida en mostrador</strong>, el mix de combos activos y la capacitación del personal de dulcería.</p>
+        <div class="insight">El costo de este gap es calculable: GDL 2 tiene 377,946 boletos vendidos en el año. Un gap de -$15.1 MXN de SPH × 377,946 visitas = <strong>$5.7M MXN anuales de ingreso de dulcería no capturado</strong>, comparado con el rendimiento esperado de un complejo con el mismo formato y nivel de ocupación.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 06: SCENARIO ANALYSIS ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">06</span>
+      <span class="section-title">Scenario Analysis · <em>Simulación de Palancas de Valor</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type code">code</span><span class="cell-title">06_leverage_simulation.sql — Pregunta 4: ¿qué palanca mueve más el margen?</span></div>
+      <div class="cell-body">
+        <div class="code-block"><span class="cm">-- Escenario A: subir +5pp de ocupación en todas las salas Tradicionales
+-- Escenario B: subir +10% de SPH en todas las salas VIP
+-- Ambos son metas alcanzables según benchmarks internos de complejos de alto desempeño</span>
+
+<span class="cm">-- ESCENARIO A: +5pp ocupación Tradicional</span>
+<span class="kw">SELECT</span>
+    <span class="str">'Escenario A: +5pp Ocupación Tradicional'</span> <span class="kw">AS</span> escenario,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(boletos_vendidos * <span class="num">0.05</span> * precio_promedio) / <span class="num">1e6</span>, <span class="num">1</span>) <span class="kw">AS</span> impacto_taq_M,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(boletos_vendidos * <span class="num">0.05</span> * sph) / <span class="num">1e6</span>, <span class="num">1</span>)          <span class="kw">AS</span> impacto_dul_M,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(boletos_vendidos * <span class="num">0.05</span> * (precio_promedio + sph)) / <span class="num">1e6</span>, <span class="num">1</span>) <span class="kw">AS</span> total_M
+<span class="kw">FROM</span> fact_ventas_comerciales <span class="kw">WHERE</span> formato = <span class="str">'Tradicional'</span>
+
+<span class="kw">UNION ALL</span>
+
+<span class="cm">-- ESCENARIO B: +10% SPH en VIP</span>
+<span class="kw">SELECT</span>
+    <span class="str">'Escenario B: +10% SPH en VIP'</span>,
+    <span class="num">0.0</span>, <span class="cm">-- solo impacta dulcería</span>
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(boletos_vendidos * sph * <span class="num">0.10</span>) / <span class="num">1e6</span>, <span class="num">1</span>),
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(boletos_vendidos * sph * <span class="num">0.10</span>) / <span class="num">1e6</span>, <span class="num">1</span>)
+<span class="kw">FROM</span> fact_ventas_comerciales <span class="kw">WHERE</span> formato = <span class="str">'VIP'</span>;</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Simulación: Escenario A vs Escenario B vs mix óptimo</span></div>
+      <div class="scenario-grid" style="grid-template-columns:repeat(3,1fr);">
+
+        <div class="scenario-card">
+          <div class="scenario-tag pre">Baseline Nacional</div>
+          <div class="scenario-month">Estado Actual</div>
+          <div class="scenario-metric">
+            <div class="s-label">Ingreso Taquilla (salas Tradicional)</div>
+            <div class="s-bar-wrap"><div class="s-bar blue" style="width:100%"></div></div>
+            <div class="s-value blue">$988.1M MXN</div>
+          </div>
+          <div class="scenario-metric">
+            <div class="s-label">Ingreso Dulcería (salas Tradicional)</div>
+            <div class="s-bar-wrap"><div class="s-bar warn" style="width:98.5%"></div></div>
+            <div class="s-value warn">$973.6M MXN</div>
+          </div>
+          <div class="scenario-metric">
+            <div class="s-label">SPH Promedio · Salas Tradicionales</div>
+            <div class="s-bar-wrap"><div class="s-bar accent" style="width:50%"></div></div>
+            <div class="s-value accent">$125 MXN por visita</div>
+          </div>
+          <div class="scenario-divider">
+            <div class="peso-label">Impacto incremental</div>
+            <div class="peso-value dim">+$0 MXN — referencia</div>
+          </div>
+        </div>
+
+        <div class="scenario-card positive">
+          <div class="scenario-tag post">⭐ Escenario A — Mayor Palanca</div>
+          <div class="scenario-month">+5pp Ocupación · Salas Tradicionales</div>
+          <div class="scenario-metric">
+            <div class="s-label">Impacto en Taquilla</div>
+            <div class="s-bar-wrap"><div class="s-bar blue" style="width:51%"></div></div>
+            <div class="s-value blue">+$49.4M MXN</div>
+          </div>
+          <div class="scenario-metric">
+            <div class="s-label">Impacto en Dulcería (nuevos asistentes)</div>
+            <div class="s-bar-wrap"><div class="s-bar warn" style="width:50%"></div></div>
+            <div class="s-value warn">+$48.7M MXN</div>
+          </div>
+          <div class="scenario-metric">
+            <div class="s-label">Ocupación meta vs actual</div>
+            <div class="s-bar-wrap"><div class="s-bar green" style="width:65%"></div></div>
+            <div class="s-value green">59.9% → 64.9%</div>
+          </div>
+          <div class="scenario-divider">
+            <div class="peso-label">Impacto incremental total</div>
+            <div class="peso-value" style="color:var(--green);">+$98.1M MXN</div>
+            <div class="s-label" style="margin-top:4px;">Vía programación de mayor atracción</div>
+          </div>
+        </div>
+
+        <div class="scenario-card">
+          <div class="scenario-tag impl">Escenario B</div>
+          <div class="scenario-month">+10% SPH · Salas VIP</div>
+          <div class="scenario-metric">
+            <div class="s-label">Impacto en Taquilla</div>
+            <div class="s-bar-wrap"><div class="s-bar blue" style="width:0%"></div></div>
+            <div class="s-value dim">$0 — no aplica</div>
+          </div>
+          <div class="scenario-metric">
+            <div class="s-label">Impacto en Dulcería VIP</div>
+            <div class="s-bar-wrap"><div class="s-bar warn" style="width:53%"></div></div>
+            <div class="s-value warn">+$51.8M MXN</div>
+          </div>
+          <div class="scenario-metric">
+            <div class="s-label">SPH VIP meta vs actual</div>
+            <div class="s-bar-wrap"><div class="s-bar accent" style="width:90%"></div></div>
+            <div class="s-value accent">$247 → $272 MXN</div>
+          </div>
+          <div class="scenario-divider">
+            <div class="peso-label">Impacto incremental total</div>
+            <div class="peso-value yellow">+$51.8M MXN</div>
+            <div class="s-label" style="margin-top:4px;">Vía combos premium y venta sugerida VIP</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Tendencia de ingresos mensual por región</span></div>
+      <div class="chart-container">
+        <div class="chart-row">
+          <div class="chart-box full">
+            <div class="chart-label">Ingreso Total Mensual por Región (MXN Millones) — Estacionalidad 2025</div>
+            <canvas id="tendenciaChart" style="max-height:260px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Finding: la paradoja de la palanca</span></div>
+      <div class="md-cell">
+        <h3>Hallazgo 4: El volumen de Tradicional supera el margen unitario de VIP</h3>
+        <p>El Escenario A genera <strong>$98.1M MXN</strong> incrementales, casi el doble del Escenario B ($51.8M MXN). La razón es matemáticamente simple pero operativamente contraintuitiva: las salas Tradicionales tienen 7.6M de boletos vendidos versus 2.0M de VIP. Aunque el SPH de VIP es el doble, el volumen de Tradicional gana por amplitud.</p>
+        <p>La implicación táctica es concreta: para maximizar el ingreso nacional, la primera palanca es <strong>llenar más funciones Tradicionales con cartelera de alto factor SPH</strong> (Animación, Fantasía, Terror). Eso simultáneamente sube taquilla y dulcería, y no requiere inversión en infraestructura.</p>
+        <div class="insight">El Escenario A no requiere un solo peso de inversión en activos. Requiere que Programación Cinematográfica integre el factor SPH por género en sus decisiones de asignación de sala. Si la Saga Fantástica va a IMAX, las funciones Tradicionales quedan con el Drama de bajo SPH. Si la Saga va también a Tradicional en horarios adicionales, el SPH nacional sube sin un solo peso de inversión.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 07: TECH STACK ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">07</span>
+      <span class="section-title">Tech Stack · <em>Arquitectura del Proyecto</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type markdown">markdown</span><span class="cell-title">Stack con justificación estratégica</span></div>
+      <div class="md-cell">
+        <h3>Cada herramienta tiene una razón, no es preferencia personal</h3>
+        <p><strong>PostgreSQL / Azure Synapse (SQL):</strong> La granularidad complejo × formato × mes × película dominante requiere joins entre 4 dimensiones con agregaciones analíticas. DAX en Power BI puede hacer eso, pero el SQL que corre en Synapse está indexado con columnstore, que reduce el tiempo de respuesta de consultas de 300M+ registros de segundos a milisegundos. La lógica de negocio vive en SQL, no en DAX.</p>
+        <p><strong>Python (Pandas / NumPy):</strong> La simulación de escenarios hipotéticos ("¿qué pasa si sube la ocupación 5pp?") y la generación de datos de prueba con lógica de negocio realista requieren iteración matricial que SQL no puede expresar eficientemente. Python prepara los datasets; SQL los consulta.</p>
+        <p><strong>Power BI (DAX + Power Query):</strong> El dashboard ejecutivo que consume este análisis debe ser navegable por Directores Regionales sin acceso directo a Synapse. Power BI conecta al DWH vía gateway, publica en Service y permite drill-down desde región hasta complejo individual. Las medidas DAX calculan los deltas de forma dinámica según el filtro activo.</p>
+        <div class="note">La simulación de escenarios no se calcula en DAX. Los resultados del Escenario A y B se calcularon en Python, se persistieron como tablas en el DWH, y Power BI las lee. Eso mantiene la lógica de negocio auditable y versionable fuera del modelo de Power BI, que es frágil para lógica compleja de simulación.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 08: CONCLUSIONES ── -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">08</span>
+      <span class="section-title">Conclusions &amp; Recommendations · <em>Conclusiones y Recomendaciones</em></span>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><span class="cell-type output">output</span><span class="cell-title">Executive summary — Presentado a Dirección Comercial</span></div>
+      <div class="md-cons">
+        <h3>Resumen Ejecutivo — Diagnóstico de Rentabilidad Comercial por Formato de Sala</h3>
+        <div class="conclusion-item">
+          <span class="conclusion-icon">01</span>
+          <span class="conclusion-text"><strong>El formato de sala explica más el margen que la ocupación:</strong> El margen de contribución por visita va de $254 MXN (Tradicional) a $530 MXN (VIP), un spread de 2.09x. Sin embargo, dado que Tradicional concentra el 64.1% del volumen, es el formato con mayor impacto potencial en el margen nacional total. Optimizar Tradicional tiene más retorno que optimizar VIP.</span>
+        </div>
+        <div class="conclusion-item">
+          <span class="conclusion-icon">02</span>
+          <span class="conclusion-text"><strong>El género cinematográfico es una variable de dulcería no utilizada sistemáticamente:</strong> Animación genera $170.8 MXN de SPH vs $110.0 MXN de Documental, una brecha de $60.8 MXN por asistente. Programación Cinematográfica no integra este factor al decidir la asignación de sala. Hacerlo puede capturar ingreso adicional sin cambio de infraestructura.</span>
+        </div>
+        <div class="conclusion-item">
+          <span class="conclusion-icon">03</span>
+          <span class="conclusion-text"><strong>Dos complejos con gap operativo crítico en SPH:</strong> Cinépolis Galerías Guadalajara 2 (-12.1% vs benchmark) y Cinépolis Fundidora (-10.2%) tienen ocupación normal pero SPH sistemáticamente bajo. El costo del gap de GDL 2 es $5.7M MXN anuales en ingreso de dulcería no capturado. La causa apunta a deficiencias en venta sugerida y mix de combos, no a la cartelera.</span>
+        </div>
+        <div class="conclusion-item">
+          <span class="conclusion-icon">04</span>
+          <span class="conclusion-text"><strong>Recomendación prescriptiva 1 — Programación:</strong> Integrar el factor SPH por género como variable de decisión en la asignación de sala. Priorizar Animación, Fantasía y Terror para funciones Tradicionales adicionales en temporadas de alta estacionalidad (Julio, Diciembre). Meta: +5pp de ocupación Tradicional = <strong>+$98.1M MXN anuales</strong>.</span>
+        </div>
+        <div class="conclusion-item">
+          <span class="conclusion-icon">05</span>
+          <span class="conclusion-text"><strong>Recomendación prescriptiva 2 — Operaciones:</strong> Implementar auditoría de venta sugerida en los 2 complejos de foco rojo (GDL 2 y Fundidora). Revisar el mix de combos activos vs los complejos de mismo formato y alto SPH (VIP Antara como referencia). Objetivo: reducir el gap de SPH de -12.1% a menos de -5% en 6 meses vía capacitación y restructura de oferta de dulcería.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a class="demo-link"
+      href="https://drive.google.com/drive/folders/1hkvsnliejV3-xvXKv98Bdyj8HoAqjzuK?usp=drive_link"
+      target="_blank">
+      ↗ Explorar Data Room del Proyecto
+    </a>
+    <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">
+      ⚠ Aviso de confidencialidad: La información presentada ha sido anonimizada y parcialmente ajustada con fines
+      demostrativos. Estas modificaciones preservan la integridad metodológica y la validez de los hallazgos, sin
+      exponer datos sensibles o propietarios de la organización.
+    </p>
+
+  <div class="nb-footer">
+    <span>Cinépolis · Diagnóstico Rentabilidad Comercial · Circuito México · 2025</span>
+    <span>Python 3.12 · PostgreSQL · Power BI · Chart.js</span>
+  </div>
+</div>
+
+<script>
+const C = {
+  accent:'#0a5cb8', accent2:'#60a5fa', warn:'#f59e0b', danger:'#ef4444',
+  green:'#22c55e', purple:'#a78bfa', blue:'#60a5fa',
+  dim:'#1e2d3d', text:'#5a7a96', grid:'rgba(30,45,61,0.5)'
+};
+Chart.defaults.color = C.text;
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.font.size = 10;
+const tt = { backgroundColor:'#111720', borderColor:C.dim, borderWidth:1, titleColor:'#e6edf3', bodyColor:C.text };
+const sc = (xOpts, yOpts) => ({
+  x:{ grid:{color:C.grid}, ticks:{color:C.text, ...(xOpts||{})} },
+  y:{ grid:{color:C.grid}, ticks:{color:C.text, ...(yOpts||{})} }
+});
+
+// ── MARGEN POR FORMATO (barras horizontales)
+new Chart(document.getElementById('margenFmtChart'), {
+  type:'bar',
+  data:{
+    labels:['VIP','4DX','IMAX','MacroXE','Tradicional'],
+    datasets:[{
+      label:'Margen / Visita (MXN)',
+      data:[530, 394, 375, 324, 254],
+      backgroundColor:[C.green+'cc', C.green+'99', C.green+'88', C.warn+'88', C.danger+'99'],
+      borderColor:C.dim, borderWidth:1
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true, indexAxis:'y',
+    plugins:{legend:{display:false}, tooltip:tt},
+    scales:{ x:{grid:{color:C.grid}, ticks:{callback:v=>'$'+v, color:C.text}}, y:{grid:{color:C.grid}, ticks:{color:C.text}} }
+  }
+});
+
+// ── SPH vs ATP POR FORMATO (scatter simulado con bar grouped)
+new Chart(document.getElementById('sphAtpChart'), {
+  type:'bar',
+  data:{
+    labels:['VIP','4DX','IMAX','MacroXE','Tradicional'],
+    datasets:[
+      { label:'ATP (Taquilla)', data:[284, 231, 210, 185, 130], backgroundColor:C.accent2+'aa', borderColor:C.dim, borderWidth:1 },
+      { label:'SPH (Dulcería)', data:[247, 166, 166, 141, 125], backgroundColor:C.warn+'aa', borderColor:C.dim, borderWidth:1 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true,
+    plugins:{ legend:{display:true, position:'bottom', labels:{color:C.text, font:{size:10}}}, tooltip:tt },
+    scales:{ x:{grid:{color:C.grid}, ticks:{color:C.text}}, y:{grid:{color:C.grid}, ticks:{callback:v=>'$'+v, color:C.text}} }
+  }
+});
+
+// ── DISTRIBUCIÓN DE BOLETOS POR FORMATO (donut)
+new Chart(document.getElementById('boletosFmtChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Tradicional (64.1%)','VIP (17.3%)','IMAX (9.9%)','MacroXE (5.6%)','4DX (3.0%)'],
+    datasets:[{
+      data:[7605274, 2048002, 1179088, 668147, 358422],
+      backgroundColor:[C.danger+'bb', C.green+'bb', C.accent2+'bb', C.warn+'bb', C.purple+'bb'],
+      borderColor:'#161e2a', borderWidth:3
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true,
+    plugins:{ legend:{display:true, position:'bottom', labels:{color:C.text, font:{size:9}, boxWidth:10}}, tooltip:tt }
+  }
+});
+
+// ── OCUPACIÓN POR FORMATO
+new Chart(document.getElementById('ocupFmtChart'), {
+  type:'bar',
+  data:{
+    labels:['IMAX','4DX','VIP','MacroXE','Tradicional'],
+    datasets:[{
+      data:[71.8, 69.1, 67.7, 64.4, 59.9],
+      backgroundColor:[C.green+'cc', C.green+'99', C.green+'88', C.warn+'88', C.danger+'99'],
+      borderColor:C.dim, borderWidth:1
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true,
+    plugins:{legend:{display:false}, tooltip:tt},
+    scales:{ x:{grid:{color:C.grid}, ticks:{color:C.text}}, y:{grid:{color:C.grid}, min:50, ticks:{callback:v=>v+'%', color:C.text}} }
+  }
+});
+
+// ── SPH POR GÉNERO (barras con línea de promedio nacional)
+new Chart(document.getElementById('generoSphChart'), {
+  type:'bar',
+  data:{
+    labels:['Animación','Terror','Fantasía','Acción','Sci-Fi','Comedia','Thriller','Drama','Documental'],
+    datasets:[
+      {
+        label:'SPH Promedio (MXN)',
+        data:[170.8, 162.1, 161.1, 154.4, 152.1, 145.8, 144.6, 118.9, 110.0],
+        backgroundColor:[
+          C.green+'cc', C.green+'aa', C.green+'99', C.accent2+'88', C.accent2+'77',
+          C.warn+'88', C.warn+'77', C.danger+'88', C.danger+'99'
+        ],
+        borderColor:C.dim, borderWidth:1, order:2
+      },
+      {
+        label:'Promedio Nacional $150',
+        data:[150,150,150,150,150,150,150,150,150],
+        type:'line', borderColor:C.warn, borderWidth:2, borderDash:[6,4],
+        pointRadius:0, fill:false, order:1
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true,
+    plugins:{ legend:{display:true, position:'bottom', labels:{color:C.text, font:{size:10}}}, tooltip:tt },
+    scales:{ x:{grid:{color:C.grid}, ticks:{color:C.text}}, y:{grid:{color:C.grid}, min:90, ticks:{callback:v=>'$'+v, color:C.text}} }
+  }
+});
+
+// ── TENDENCIA MENSUAL POR REGIÓN
+new Chart(document.getElementById('tendenciaChart'), {
+  type:'line',
+  data:{
+    labels:["Ene '25","Feb '25","Mar '25","Abr '25","May '25","Jun '25","Jul '25","Ago '25","Sep '25","Oct '25","Nov '25","Dic '25"],
+    datasets:[
+      {
+        label:'Centro',
+        data:[131.8, 142.7, 102.4, 68.6, 91.9, 60.4, 174.9, 136.9, 114.2, 88.0, 94.8, 176.3],
+        borderColor:C.green, backgroundColor:C.green+'18', borderWidth:2,
+        pointBackgroundColor:C.green, pointRadius:3, tension:0.3, fill:false
+      },
+      {
+        label:'Occidente',
+        data:[108.7, 117.8, 83.3, 55.4, 77.0, 49.4, 142.7, 113.8, 95.7, 71.2, 81.0, 147.7],
+        borderColor:C.accent2, backgroundColor:C.accent2+'18', borderWidth:2,
+        pointBackgroundColor:C.accent2, pointRadius:3, tension:0.3, fill:false
+      },
+      {
+        label:'Centro-Norte',
+        data:[83.2, 88.5, 62.1, 46.2, 56.3, 37.4, 107.6, 82.8, 76.1, 59.9, 63.2, 109.2],
+        borderColor:C.warn, backgroundColor:C.warn+'18', borderWidth:2,
+        pointBackgroundColor:C.warn, pointRadius:3, tension:0.3, fill:false
+      },
+      {
+        label:'Sureste',
+        data:[43.4, 48.0, 32.3, 22.7, 31.9, 20.1, 59.8, 48.7, 40.1, 31.6, 33.4, 61.0],
+        borderColor:C.purple, backgroundColor:C.purple+'18', borderWidth:2,
+        pointBackgroundColor:C.purple, pointRadius:3, tension:0.3, fill:false
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:true,
+    plugins:{ legend:{display:true, position:'bottom', labels:{color:C.text, font:{size:10}}}, tooltip:tt },
+    scales:{
+      x:{grid:{color:C.grid}, ticks:{color:C.text, font:{size:9}}},
+      y:{grid:{color:C.grid}, ticks:{callback:v=>'$'+v+'M', color:C.text}}
+    }
+  }
+});
+</script>
+</body>
+</html>
+
